@@ -377,6 +377,21 @@ function actionFor(p: SnapshotProtocol, capital: number, chain: string): string 
   return `Deposit $${capital} of USDC into ${name} on ${chain} and keep the position open.`;
 }
 
+/** The row's own 7-day TVL move, in words, for the hold step. */
+function moveFor(p: SnapshotProtocol): string {
+  if (p.change_7d === null) return 'No 7-day change is on record';
+  if (p.change_7d === 0) return 'TVL is flat over the last 7 days';
+  if (p.change_7d > 0) return `TVL is up ${p.change_7d.toFixed(2)}% in the last 7 days`;
+  return `TVL is down ${Math.abs(p.change_7d).toFixed(2)}% in the last 7 days`;
+}
+
+/** The row's own listing record, in words, for the farm-log step. */
+function listedFor(p: SnapshotProtocol, age: number | null): string {
+  const when = p.listed_at ?? 'listing date not on record';
+  const howLong = age === null ? 'age unknown' : `${age} days with no token`;
+  return `listed ${when}; ${howLong}`;
+}
+
 /**
  * A protocol's farm plan: seven steps, each an action with a cost and
  * a time. Every step is derived from the protocol's own record
@@ -384,8 +399,10 @@ function actionFor(p: SnapshotProtocol, capital: number, chain: string): string 
  * list of names. Steps name the protocol, its main chain and its own
  * figures, and the weekly step carries a second, different qualifying
  * action for the category, so no two protocols' plans read the same.
- * The last step covers after the token launches, because a farm that
- * ends at the airdrop leaves money on the table.
+ * The hold step names the row's own 7-day move and the log step records
+ * its listing date and age, so those two steps are different for every
+ * row too. The last step covers after the token launches, because a
+ * farm that ends at the airdrop leaves money on the table.
  */
 export function farmSteps(p: SnapshotProtocol, age: number | null, impliedValueUsd?: number): FarmStep[] {
   const chain = chainOf(p);
@@ -415,7 +432,7 @@ export function farmSteps(p: SnapshotProtocol, age: number | null, impliedValueU
       time: '10 minutes a week',
     },
     {
-      text: `Hold the position for at least ${hold} days so the activity is counted in more than one snapshot, and do not withdraw and re-deposit just to look active.`,
+      text: `${moveFor(p)}, so hold the position for at least ${hold} days so the activity is counted in more than one snapshot, and do not withdraw and re-deposit just to look active.`,
       cost: `the $${capital} stays in the position`,
       time: `${hold} days`,
     },
@@ -425,7 +442,7 @@ export function farmSteps(p: SnapshotProtocol, age: number | null, impliedValueU
       time: '10 minutes',
     },
     {
-      text: `Write the wallet, the dates and every transaction hash for the $${capital} ${p.name} position on ${chain} in a farm log so you can repeat the position or unwind it without guessing.`,
+      text: `Write the wallet, the dates (${listedFor(p, age)}) and every transaction hash for the $${capital} ${p.name} position on ${chain} in a farm log so you can repeat the position or unwind it without guessing.`,
       cost: 'nothing but the log',
       time: '5 minutes',
     },
