@@ -43,17 +43,17 @@ button{cursor:pointer}
 .pill-amber{border-color:rgba(242,181,68,.5);color:var(--amber);background:rgba(242,181,68,.08)}
 
 /* Hero + stats */
-.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,.9fr);gap:var(--s6);padding:var(--s6) 0 var(--s5)}
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,.9fr);gap:var(--s6);padding:var(--s5) 0 var(--s4)}
 .lede{color:var(--muted);max-width:64ch;margin-top:var(--s3);font-size:16px}
 .hero-note{color:var(--faint);font-size:13.5px;margin-top:var(--s3);max-width:64ch}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin:0;align-content:start}
-.stats div{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4)}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--s2);margin:0;align-content:start}
+.stats div{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s3) var(--s4)}
 .stats dt{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
-.stats dd{margin:var(--s1) 0 0;font:650 22px/1.1 var(--mono)}
+.stats dd{margin:var(--s1) 0 0;font:650 20px/1.1 var(--mono)}
 .stats dd small{font-size:12px;color:var(--muted);font-weight:400}
 
 /* Toolbar */
-.toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:var(--s3);padding:var(--s4);margin-bottom:var(--s4);
+.toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:var(--s3);padding:var(--s3) var(--s4);margin-bottom:var(--s3);
   background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
 .toolbar label{display:block;color:var(--muted);font-size:12px;margin-bottom:var(--s1)}
 .search-box{flex:1 1 260px;min-width:220px}
@@ -72,7 +72,7 @@ button{cursor:pointer}
 .tabs button[aria-selected="true"]{background:var(--amber);border-color:var(--amber);color:var(--amber-ink);font-weight:650}
 .table-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:13px var(--s4);border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th,td{padding:10px var(--s4);border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 thead th{color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;
   position:sticky;top:0;background:var(--panel);z-index:1}
 thead th button{border:0;background:none;padding:0;color:inherit;font:inherit;text-transform:inherit;letter-spacing:inherit}
@@ -101,7 +101,7 @@ tr.top3 .rank-badge{background:var(--amber);border-color:var(--amber);color:var(
 /* Detail drawer (a dialog, opened by picking a row). The drawer is full
    height: the head stays put and the body scrolls, so a long farm plan is
    reachable instead of cut off below the viewport. */
-.detail{position:fixed;top:0;right:0;bottom:0;width:min(540px,94vw);margin:0 0 0 auto;max-height:100%;
+.detail{position:fixed;top:0;right:0;bottom:0;width:min(600px,94vw);margin:0 0 0 auto;max-height:100%;
   padding:0;background:var(--panel);color:var(--ink);border:0;border-left:1px solid var(--line2);z-index:10}
 .detail::backdrop{background:rgba(5,8,7,.62)}
 .detail-card{background:var(--panel);border:0;border-radius:0;overflow:hidden;display:flex;flex-direction:column;max-height:100vh}
@@ -132,7 +132,7 @@ tr.top3 .rank-badge{background:var(--amber);border-color:var(--amber);color:var(
 .steps li{counter-increment:step;display:grid;grid-template-columns:28px 1fr;gap:var(--s2)}
 .steps li::before{content:counter(step);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;
   border:1px solid var(--line2);font:650 12px var(--mono);color:var(--amber)}
-.steps p{font-size:13px;line-height:1.45}
+.steps p{font-size:13.5px;line-height:1.5}
 .cost-time{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
 .tag{font:600 11.5px var(--mono);border-radius:6px;padding:2px 7px;background:var(--bg2);border:1px solid var(--line2);color:var(--muted)}
 .tag.cost{color:var(--amber)} .tag.time{color:var(--teal)}

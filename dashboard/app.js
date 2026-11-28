@@ -136,10 +136,22 @@
     var rows = DATA.rows || [];
     var top = rows.length ? money(rows[0].implied_value_usd) : 'n/a';
     var tvl = rows.reduce(function (s, r) { return s + r.tvl_usd; }, 0);
+    /* Median implied value, so the top row is read against the middle of
+       the board instead of on its own. */
+    var vals = rows.map(function (r) { return r.implied_value_usd; }).sort(function (a, b) { return a - b; });
+    var med = vals.length ? money(vals.length % 2 ? vals[(vals.length - 1) / 2] : (vals[vals.length / 2 - 1] + vals[vals.length / 2]) / 2) : 'n/a';
+    /* Top category by combined implied value, so the board's concentration
+       is visible without scrolling to the calibration table. */
+    var byCat = {};
+    rows.forEach(function (r) { var c = r.category || 'Other'; byCat[c] = (byCat[c] || 0) + r.implied_value_usd; });
+    var topCat = '', topCatVal = 0;
+    Object.keys(byCat).forEach(function (c) { if (byCat[c] > topCatVal) { topCat = c; topCatVal = byCat[c]; } });
     document.getElementById('stats').innerHTML =
       '<div><dt>Watchlist covered</dt><dd>' + esc(DATA.watchlist_size) + ' <small>/ ' + esc(DATA.watchlist_size) + '</small></dd></div>' +
       '<div><dt>Pre-token rows</dt><dd>' + esc(DATA.board_size || rows.length) + '</dd></div>' +
       '<div><dt>Top implied value</dt><dd>' + esc(top) + '</dd></div>' +
+      '<div><dt>Median implied value</dt><dd>' + esc(med) + '</dd></div>' +
+      '<div><dt>Top category · ' + esc(topCat) + '</dt><dd>' + esc(money(topCatVal)) + ' <small>combined</small></dd></div>' +
       '<div><dt>Board TVL</dt><dd>' + esc(money(tvl)) + '</dd></div>';
   }
   function fillSelects() {
