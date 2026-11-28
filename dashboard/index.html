@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token protocols, ranked by implied value</title>
+<meta name="description" content="A radar for protocols that record no token yet: ranked by implied value, with a farm plan for each one.">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap masthead-in">
+    <div class="brand">
+      <span class="radar-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div>
+        <p class="brand-name">TOKEN RADAR</p>
+        <p class="brand-sub">Pre-token protocols · ranked by implied value</p>
+      </div>
+    </div>
+    <div class="mast-meta">
+      <span id="meta-asof">Snapshot —</span>
+      <span class="pill pill-amber" id="meta-model">model radar-2</span>
+      <span class="pill">offline · no network</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>What would the token be worth <em>if the record held?</em></h1>
+      <p class="lede">Every protocol below records no token on DefiLlama. Its implied value is one
+      formula applied to the snapshot&rsquo;s own figures — TVL, seven-day growth, and how long it has
+      run with no token. It is a ranking device, not a price and not a prediction that a token ships.</p>
+      <p class="hero-note">Pick a row to open its model breakdown and farm plan. The watchlist is the floor,
+      never the ceiling: the full board also carries pre-token protocols below it.</p>
+    </div>
+    <dl class="stats" id="stats"></dl>
+  </section>
+
+  <section class="toolbar" aria-label="Board controls">
+    <div class="search-box">
+      <label for="q">Search</label>
+      <input id="q" type="search" placeholder="Name or slug — try “curator”, “rwa”, “solana”…" autocomplete="off">
+    </div>
+    <div class="ctl">
+      <label for="category">Category</label>
+      <select id="category"></select>
+    </div>
+    <div class="ctl">
+      <label for="chain">Chain</label>
+      <select id="chain"></select>
+    </div>
+    <div class="ctl">
+      <label for="sort">Sort by</label>
+      <select id="sort">
+        <option value="implied">Implied value</option>
+        <option value="tvl">TVL</option>
+        <option value="growth">7-day change</option>
+        <option value="age">Days listed</option>
+      </select>
+    </div>
+    <button id="dir" type="button" class="dir-btn" aria-label="Reverse sort order" title="Reverse sort order">↓ desc</button>
+    <p class="count" id="count" role="status"></p>
+  </section>
+
+  <div class="board-grid">
+    <section class="board-col" aria-label="Ranked board">
+      <div class="tabs" role="tablist" aria-label="Token status">
+        <button type="button" role="tab" id="tab-pre" aria-selected="true">Pre-token board</button>
+        <button type="button" role="tab" id="tab-live" aria-selected="false">Already trading</button>
+      </div>
+      <div class="table-card">
+        <table id="board">
+          <thead>
+            <tr>
+              <th scope="col"><button type="button" data-sort="implied">#</button></th>
+              <th scope="col">Protocol</th>
+              <th scope="col" class="r"><button type="button" data-sort="implied">Implied value</button></th>
+              <th scope="col" class="r"><button type="button" data-sort="tvl">TVL</button></th>
+              <th scope="col" class="r"><button type="button" data-sort="growth">7d</button></th>
+              <th scope="col" class="r"><button type="button" data-sort="age">Age</button></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="empty" id="empty" hidden>
+          <h2>Nothing matches those filters</h2>
+          <p>Loosen the search, or pick another category or chain.</p>
+          <button type="button" id="clear" class="btn">Clear all filters</button>
+        </div>
+      </div>
+      <p class="table-foot">Implied value is the board&rsquo;s own claim, computed from the snapshot. Rows are
+      pre-token by record — “records no token” is not proof that none exists.</p>
+    </section>
+
+    <dialog class="detail" id="detail" aria-labelledby="detail-title"></dialog>
+  </div>
+
+  <section class="method" id="method">
+    <h2>How the number is made</h2>
+    <div class="method-grid">
+      <div>
+        <p class="formula" id="formula">implied = TVL × category multiple × (1 + clamp(7d, −60, +120) ÷ 100 × 0.5) × maturity × chains</p>
+        <ol class="method-steps">
+          <li><b>Base.</b> TVL × the protocol&rsquo;s <b>category multiple</b> — not one flat number for
+          every protocol: a lending protocol is priced off lending tokens, a DEX off DEX tokens (see the calibration table below).</li>
+          <li><b>Growth.</b> 1 + clamp(7-day TVL change, −60%, +120%) ÷ 100 × 0.5.
+          A protocol shrinking fast is marked down; a hot one is marked up, but never without a cap.</li>
+          <li><b>Maturity.</b> 0.6 + min(age in days, 1095) ÷ 1095 × 0.4. Age is days since first listing.
+          A protocol that has run for years with no token scores closer to full maturity; an unlisted age counts as 365 days.</li>
+          <li><b>Chains.</b> 1 + min(chains − 1, 5) × 0.02. A protocol live on more chains gets a small
+          premium — at most +10% — for the wider surface it has already built on.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Where the multiples come from</h3>
+        <p>Each category&rsquo;s multiple is the <b>median mcap/TVL</b> of the snapshot&rsquo;s own
+        protocols in that category that already trade a token — the market&rsquo;s own typical answer to
+        “how much token value sits on a dollar of TVL”, recomputed from the snapshot at run time.
+        A category with fewer than <b>5</b> live comparables falls back to the <b>global median</b>
+        (<span class="mono" id="m-global">—</span> on this snapshot), and every multiple is clamped to
+        <b>0.08–0.50</b>, so a thin or extreme category cannot inflate a row. No protocol is ever named
+        in the rule, so no row can be hand-picked or hand-boosted.</p>
+        <h3>What it does not do</h3>
+        <p>It does not predict whether or when a token launches, it does not read team, vesting, points
+        programmes or social noise, and it treats a missing 7-day change as flat (0%) rather than guessing.
+        Live-token protocols are kept in a separate table at their market cap — the market&rsquo;s figure,
+        never the model&rsquo;s — so the two kinds of value are never mixed.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="method calib" id="calibration">
+    <h2>Calibration — every category multiple, in the open</h2>
+    <p class="lede">One row per category in the snapshot. “Category-median” means at least 5 live-token
+    protocols in that category set the multiple; “global-median” means the category was too thin, so the
+    global median stands in. The full board is priced off this table and nothing else.</p>
+    <div class="table-card"><table>
+      <thead><tr><th scope="col">Category</th><th scope="col" class="r">Live protocols</th><th scope="col" class="r">Multiple</th><th scope="col">Source</th></tr></thead>
+      <tbody id="calibration-rows"></tbody>
+    </table></div>
+    <p class="table-foot" id="calib-note"></p>
+  </section>
+
+  <section class="live-col" id="live-sec" hidden>
+    <h2>Already trading — set aside, not ranked</h2>
+    <p class="lede">These protocols already have a token on record, so their market cap is a fact.
+    They are shown for calibration only and never enter the pre-token ranking.</p>
+    <div class="table-card"><table>
+      <thead><tr><th scope="col">Protocol</th><th scope="col" class="r">TVL</th><th scope="col" class="r">7d</th><th scope="col" class="r">Market cap</th></tr></thead>
+      <tbody id="live-rows"></tbody>
+    </table></div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>Source: DefiLlama protocol index, snapshot <span id="foot-asof">—</span>. Static page — all data ships
+  in the bundle beside it, nothing is fetched. Implied values are model estimates, not investment advice.</p>
+</footer>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
