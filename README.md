@@ -74,9 +74,11 @@ Each row carries a seven-step farm plan derived from its own
 record (category, chains, TVL, age, implied value), with what each
 step costs and how long it takes: gas is priced by the protocol's
 main chain, the weekly step carries a second, different qualifying
-action for the category, and the post-launch step is sized against
-the row's own implied value. It includes a post-launch step for
-claiming in tranches under the vesting schedule.
+action for the category, the hold step names the row's own 7-day TVL
+move, the log step records its listing date and age, and the
+post-launch step is sized against the row's own implied value. It
+includes a post-launch step for claiming in tranches under the
+vesting schedule.
 
 ## Run it
 
@@ -93,9 +95,11 @@ network.
 
 A static page: the board ranked by implied value, sortable
 (implied value, TVL, 7-day change, age), filterable (category,
-chain, search), a detail view for every protocol with its model
-breakdown and farm plan, a live-token view for comparison, and the
-calibration table the model was fitted from.
+chain, search), six headline stats up top (watchlist coverage, row
+count, top and median implied value, top category by combined
+implied value, board TVL), a detail view for every protocol with its
+model breakdown and farm plan, a live-token view for comparison, and
+the calibration table the model was fitted from.
 
 ## Status
 
